@@ -3,378 +3,301 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Singapore Budget 2026 Slider Game</title>
+  <title>Singapore Budget 2026 Fiscal Simulator Game</title>
   <style>
     :root{
-      --bg:#07111f;
-      --card:#101c2e;
-      --card2:#14243a;
-      --text:#ecf4ff;
-      --muted:#9fb3c8;
-      --line:rgba(255,255,255,.12);
-      --good:#35d39a;
-      --warn:#ffd166;
-      --bad:#ff6b6b;
-      --blue:#6aa9ff;
-      --purple:#caa8ff;
-      --shadow:0 20px 60px rgba(0,0,0,.35);
-      --radius:22px;
+      --bg:#07111f; --card:#101c2e; --text:#ecf4ff; --muted:#9fb3c8; --line:rgba(255,255,255,.12);
+      --good:#35d39a; --warn:#ffd166; --bad:#ff6b6b; --shadow:0 20px 60px rgba(0,0,0,.35); --radius:22px;
     }
     *{box-sizing:border-box}
     body{
-      margin:0;
-      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at 12% 5%, rgba(74,144,226,.30), transparent 32%),
-        radial-gradient(circle at 90% 20%, rgba(202,168,255,.22), transparent 28%),
-        linear-gradient(135deg, #050a13 0%, #07111f 48%, #0d1728 100%);
-      color:var(--text);
-      min-height:100vh;
-      padding:22px;
+      margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:radial-gradient(circle at 12% 5%, rgba(74,144,226,.30), transparent 32%),
+      radial-gradient(circle at 90% 20%, rgba(202,168,255,.22), transparent 28%),
+      linear-gradient(135deg, #050a13 0%, #07111f 48%, #0d1728 100%);
+      color:var(--text); min-height:100vh; padding:18px;
     }
-    .wrap{max-width:1280px;margin:0 auto}
-    .top{
-      display:grid;
-      grid-template-columns:1.2fr .8fr;
-      gap:18px;
-      align-items:stretch;
-      margin-bottom:18px;
-    }
-    .hero,.panel{
+    .wrap{max-width:1380px;margin:0 auto}
+    .hero,.panel,.feedback{
       background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.035));
-      border:1px solid var(--line);
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-      backdrop-filter: blur(14px);
+      border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(14px);
     }
-    .hero{padding:24px}
+    .hero{padding:22px;margin-bottom:16px}
     h1{font-size:clamp(28px,4vw,48px);line-height:1;margin:0 0 10px;font-weight:900;letter-spacing:-.04em}
-    .subtitle{color:var(--muted);font-size:16px;line-height:1.5;max-width:780px}
-    .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-    .chip{
-      border:1px solid var(--line);
-      background:rgba(255,255,255,.06);
-      padding:9px 12px;
-      border-radius:999px;
-      color:#dbeaff;
-      font-weight:700;
-      font-size:13px;
+    h2{margin:0 0 5px;font-size:21px;letter-spacing:-.02em}
+    .subtitle{color:var(--muted);font-size:16px;line-height:1.5;max-width:900px}
+    .chips,.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .chip,button{
+      border:1px solid var(--line); background:rgba(255,255,255,.07); color:var(--text);
+      padding:9px 12px; border-radius:999px; font-weight:850; font-size:13px;
     }
-    .scorecard{padding:20px;display:grid;gap:12px}
-    .metric{
-      background:rgba(255,255,255,.06);
-      border:1px solid var(--line);
-      border-radius:18px;
-      padding:14px;
-    }
-    .metric small{display:block;color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-    .metric strong{display:block;font-size:28px;margin-top:3px}
-    .barOuter{height:14px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;border:1px solid var(--line)}
-    .barInner{height:100%;width:50%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--good));border-radius:999px;transition:.25s}
-    .grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:18px;
-    }
-    .panel{padding:18px}
-    .panel h2{
-      margin:0 0 4px;
-      font-size:21px;
-      letter-spacing:-.02em;
-    }
-    .hint{color:var(--muted);font-size:13px;margin-bottom:14px}
-    .sliderRow{
-      padding:14px 0;
-      border-top:1px solid var(--line);
-    }
-    .sliderRow:first-of-type{border-top:0}
-    .rowTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
-    .name{font-weight:800}
-    .val{font-variant-numeric:tabular-nums;color:#fff;font-weight:900}
-    input[type=range]{
-      width:100%;
-      accent-color:#6aa9ff;
-      cursor:pointer;
-    }
-    .rangeMeta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:2px}
-    .buttons{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-    button{
-      border:1px solid var(--line);
-      border-radius:14px;
-      padding:11px 14px;
-      background:rgba(255,255,255,.08);
-      color:var(--text);
-      font-weight:900;
-      cursor:pointer;
-      transition:.2s;
-    }
-    button:hover{transform:translateY(-1px);background:rgba(255,255,255,.13)}
+    button{border-radius:14px;cursor:pointer;padding:11px 14px}
+    button:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
     .primary{background:linear-gradient(135deg,#2e7cff,#8a5cff);border-color:transparent}
-    .feedback{
-      margin-top:18px;
-      padding:18px;
-      border-radius:var(--radius);
-      background:rgba(255,255,255,.07);
-      border:1px solid var(--line);
-    }
-    .feedback h2{margin:0 0 8px}
-    .feedback p{margin:8px 0;color:#dbeaff;line-height:1.5}
-    .pill{
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-      padding:8px 11px;
-      border-radius:999px;
-      font-weight:900;
-      margin-bottom:8px;
-    }
+    .layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+    .scoreGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+    .panel{padding:18px}
+    .metric{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;padding:13px}
+    .metric small{display:block;color:var(--muted);font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+    .metric strong{display:block;font-size:24px;margin-top:2px}
+    .metric .sub{color:var(--muted);font-size:12px;margin-top:3px}
+    .barOuter{height:10px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;border:1px solid var(--line);margin-top:9px}
+    .barInner{height:100%;width:50%;border-radius:999px;transition:.25s;background:linear-gradient(90deg,var(--bad),var(--warn),var(--good))}
+    .twoCols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .hint{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.45}
+    .sliderRow{padding:12px 0;border-top:1px solid var(--line)}
+    .sliderRow:first-of-type{border-top:0}
+    .rowTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:7px}
+    .name{font-weight:850}
+    .val{font-variant-numeric:tabular-nums;color:#fff;font-weight:950;white-space:nowrap}
+    input[type=range]{width:100%;accent-color:#6aa9ff;cursor:pointer}
+    .rangeMeta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:2px}
+    .impactGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .impactCard{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;padding:13px}
+    .impactTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .impactTop b{font-size:14px}
+    .impactTop span{font-weight:950}
+    .meter{height:11px;background:rgba(255,255,255,.10);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:9px}
+    .fill{height:100%;width:50%;border-radius:999px;background:linear-gradient(90deg,var(--bad),var(--warn),var(--good));transition:.25s}
+    .feedback{padding:18px;margin-top:16px}
+    .pill{display:inline-flex;align-items:center;padding:8px 11px;border-radius:999px;font-weight:950;margin-bottom:8px}
     .good{background:rgba(53,211,154,.15);color:var(--good);border:1px solid rgba(53,211,154,.35)}
     .warn{background:rgba(255,209,102,.14);color:var(--warn);border:1px solid rgba(255,209,102,.35)}
     .bad{background:rgba(255,107,107,.14);color:var(--bad);border:1px solid rgba(255,107,107,.35)}
-    .mini{
-      display:grid;
-      grid-template-columns:repeat(4,1fr);
-      gap:12px;
-      margin-top:18px;
-    }
-    .miniBox{
-      background:rgba(255,255,255,.06);
-      border:1px solid var(--line);
-      border-radius:16px;
-      padding:13px;
-    }
-    .miniBox span{display:block;color:var(--muted);font-size:12px}
-    .miniBox b{font-size:20px}
-    .footer{
-      color:var(--muted);
-      font-size:12px;
-      margin:18px 0 4px;
-      line-height:1.5;
-    }
-    @media(max-width:900px){
-      body{padding:12px}
-      .top,.grid{grid-template-columns:1fr}
-      .mini{grid-template-columns:1fr 1fr}
-    }
+    .log{margin-top:12px;color:#dbeaff;line-height:1.55}
+    .log p{margin:8px 0}
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:12px;color:#dbeaff;margin-right:5px;margin-bottom:5px}
+    .footer{color:var(--muted);font-size:12px;margin:16px 0 4px;line-height:1.5}
+    @media(max-width:1050px){.layout,.twoCols{grid-template-columns:1fr}.scoreGrid{grid-template-columns:1fr 1fr}.impactGrid{grid-template-columns:1fr}}
+    @media(max-width:620px){body{padding:10px}.scoreGrid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section class="top">
-      <div class="hero">
-        <h1>Singapore Budget 2026 Slider Game</h1>
-        <div class="subtitle">
-          Adjust revenue and expenditure choices. Try to keep Singapore’s budget healthy while protecting growth, equity and long-term sustainability.
-        </div>
-        <div class="chips">
-          <div class="chip">Target: about S$8.5b surplus</div>
-          <div class="chip">Official FY2026 starting point</div>
-          <div class="chip">A-Level Economics Fiscal Policy Game</div>
-        </div>
-        <div class="buttons">
-          <button class="primary" onclick="resetBudget()">Reset FY2026</button>
-          <button onclick="scenarioStimulus()">Expansionary Budget</button>
-          <button onclick="scenarioAusterity()">Tight Budget</button>
-          <button onclick="scenarioSocial()">Social Support Focus</button>
-        </div>
-      </div>
+<div class="wrap">
+  <section class="hero">
+    <h1>Singapore Budget 2026 Fiscal Simulator</h1>
+    <div class="subtitle">
+      Move the sliders to design a Budget. The game now estimates trade-offs: growth, inflation, inequality, business confidence,
+      healthcare capacity, human capital, reserves pressure, and public support.
+    </div>
+    <div class="chips">
+      <div class="chip">Avoid deficit crisis</div><div class="chip">Support growth</div><div class="chip">Reduce inequality</div><div class="chip">Maintain reserves discipline</div>
+    </div>
+    <div class="buttons">
+      <button class="primary" onclick="resetBudget()">Reset FY2026</button>
+      <button onclick="scenarioStimulus()">Expansionary Budget</button>
+      <button onclick="scenarioAusterity()">Tight Budget</button>
+      <button onclick="scenarioSocial()">Social Support Focus</button>
+      <button onclick="scenarioFuture()">Future Growth Budget</button>
+    </div>
+  </section>
 
-      <div class="panel scorecard">
-        <div class="metric">
-          <small>Overall fiscal position</small>
-          <strong id="balance">S$8.5b surplus</strong>
-          <div class="barOuter"><div class="barInner" id="bar"></div></div>
-        </div>
-        <div class="metric">
-          <small>Total resources</small>
-          <strong id="resources">S$163.3b</strong>
-        </div>
-        <div class="metric">
-          <small>Total spending</small>
-          <strong id="spending">S$154.8b</strong>
-        </div>
-      </div>
-    </section>
+  <section class="scoreGrid">
+    <div class="metric"><small>Overall fiscal position</small><strong id="balance">S$8.5b surplus</strong><div class="sub" id="fiscalComment"></div><div class="barOuter"><div class="barInner" id="bar"></div></div></div>
+    <div class="metric"><small>Simulated real GDP growth</small><strong id="growth">2.3%</strong><div class="sub">Short-run AD + long-run AS effects</div></div>
+    <div class="metric"><small>Inflation pressure</small><strong id="inflation">2.0%</strong><div class="sub">Demand-pull + tax cost effects</div></div>
+    <div class="metric"><small>Overall game score</small><strong id="score">78/100</strong><div class="sub">Balanced policy gets the highest score</div></div>
+  </section>
 
-    <div class="mini">
-      <div class="miniBox"><span>Operating Revenue</span><b id="opRevMini">S$134.8b</b></div>
-      <div class="miniBox"><span>NIRC</span><b id="nircMini">S$28.5b</b></div>
-      <div class="miniBox"><span>Ministry Expenditure</span><b id="minExpMini">S$137.3b</b></div>
-      <div class="miniBox"><span>Special Transfers / Top-ups</span><b id="transfersMini">S$17.5b</b></div>
+  <div class="layout">
+    <div>
+      <section class="twoCols">
+        <div class="panel">
+          <h2>Revenue Choices</h2>
+          <div class="hint">Raising revenue improves fiscal space, but different taxes affect firms, households and incentives differently.</div>
+          <div id="revenueSliders"></div>
+        </div>
+        <div class="panel">
+          <h2>Expenditure Choices</h2>
+          <div class="hint">Spending can support AD, equity and long-term capacity, but persistent overspending weakens sustainability.</div>
+          <div id="expenseSliders"></div>
+        </div>
+      </section>
     </div>
 
-    <section class="grid" style="margin-top:18px">
-      <div class="panel">
-        <h2>Revenue Sliders</h2>
-        <div class="hint">Increase taxes or revenue sources to raise government resources. But heavy tax increases may affect incentives and equity.</div>
-        <div id="revenueSliders"></div>
-      </div>
+    <div>
+      <section class="panel">
+        <h2>Economy Impact Dashboard</h2>
+        <div class="hint">Green is generally healthy. Yellow means trade-off. Red means policy risk.</div>
+        <div class="impactGrid" id="impactGrid"></div>
+      </section>
 
-      <div class="panel">
-        <h2>Expenditure Sliders</h2>
-        <div class="hint">Increase spending to support households, firms and long-run growth. But spending must be financed sustainably.</div>
-        <div id="expenseSliders"></div>
-      </div>
-    </section>
-
-    <section class="feedback">
-      <h2>Policy Feedback</h2>
-      <div id="statusPill" class="pill good">Stable Budget</div>
-      <p id="feedbackText"></p>
-      <p id="econText"></p>
-    </section>
-
-    <div class="footer">
-      Teaching note: This is a simplified classroom game using FY2026 broad budget figures. It is not an official fiscal model. The “Special Transfers / Top-ups” slider is calibrated so the starting position matches the announced overall surplus of about S$8.5b.
+      <section class="feedback">
+        <h2>Budget Minister Feedback</h2>
+        <div id="statusPill" class="pill good">Stable Budget</div>
+        <div id="tags"></div>
+        <div class="log">
+          <p id="feedbackText"></p>
+          <p id="econText"></p>
+          <p id="lessonText"></p>
+        </div>
+      </section>
     </div>
   </div>
 
-  <script>
-    const baseRevenue = [
-      { id:"cit", name:"Corporate Income Tax", value:37.8, min:25, max:50, tip:"Higher CIT raises revenue but may affect investment incentives." },
-      { id:"gst", name:"GST", value:20.5, min:10, max:35, tip:"GST is broad-based but regressive unless offset by transfers." },
-      { id:"pit", name:"Personal Income Tax", value:18.0, min:10, max:30, tip:"PIT can be progressive, but very high rates may affect work incentives." },
-      { id:"vehicle", name:"Vehicle Taxes & COE", value:12.5, min:5, max:22, tip:"Can manage congestion and emissions but raises transport costs." },
-      { id:"otherRev", name:"Other Operating Revenue", value:46.0, min:30, max:60, tip:"Includes other taxes, fees and charges." },
-      { id:"nirc", name:"NIRC", value:28.5, min:15, max:35, tip:"Supports spending from investment returns while protecting reserves." }
-    ];
+  <div class="footer">
+    Simplified classroom simulation using broad FY2026 starting figures. It is designed for A-Level Economics teaching, not official forecasting.
+  </div>
+</div>
 
-    const baseExpense = [
-      { id:"health", name:"Health", value:23.0, min:12, max:38, tip:"Supports ageing needs and healthcare access." },
-      { id:"education", name:"Education", value:16.0, min:9, max:25, tip:"Builds human capital and long-run AS." },
-      { id:"defence", name:"Defence", value:22.0, min:12, max:35, tip:"Maintains security but has opportunity cost." },
-      { id:"transport", name:"Transport", value:17.0, min:8, max:30, tip:"Infrastructure can improve productivity." },
-      { id:"nationalDev", name:"National Development", value:10.5, min:5, max:20, tip:"Housing and urban development support living standards." },
-      { id:"otherExp", name:"Other Ministry Expenditure", value:48.8, min:28, max:70, tip:"Other operating and development expenditure." },
-      { id:"transfers", name:"Special Transfers / Top-ups", value:17.5, min:0, max:35, tip:"Helps households and firms but increases fiscal cost." }
-    ];
+<script>
+const baseRevenue = [
+  { id:"cit", name:"Corporate Income Tax", value:37.8, min:25, max:50, base:37.8, tip:"Higher CIT raises revenue but can reduce investment incentives." },
+  { id:"gst", name:"GST", value:20.5, min:10, max:35, base:20.5, tip:"Broad-based revenue, but regressive without offsets." },
+  { id:"pit", name:"Personal Income Tax", value:18.0, min:10, max:30, base:18.0, tip:"Progressive revenue, but may affect work incentives at high rates." },
+  { id:"vehicle", name:"Vehicle Taxes & COE", value:12.5, min:5, max:22, base:12.5, tip:"Manages congestion and emissions but raises transport costs." },
+  { id:"otherRev", name:"Other Operating Revenue", value:46.0, min:30, max:60, base:46.0, tip:"Other taxes, fees and charges." },
+  { id:"nirc", name:"NIRC", value:28.5, min:15, max:35, base:28.5, tip:"Supports spending from investment returns while protecting reserves." }
+];
 
-    let revenue = structuredClone(baseRevenue);
-    let expense = structuredClone(baseExpense);
+const baseExpense = [
+  { id:"health", name:"Health", value:23.0, min:12, max:38, base:23.0, tip:"Improves healthcare capacity and welfare." },
+  { id:"education", name:"Education", value:16.0, min:9, max:25, base:16.0, tip:"Builds human capital and long-run AS." },
+  { id:"defence", name:"Defence", value:22.0, min:12, max:35, base:22.0, tip:"Maintains security but has opportunity cost." },
+  { id:"transport", name:"Transport", value:17.0, min:8, max:30, base:17.0, tip:"Infrastructure can improve productivity." },
+  { id:"nationalDev", name:"National Development", value:10.5, min:5, max:20, base:10.5, tip:"Housing and urban development support living standards." },
+  { id:"otherExp", name:"Other Ministry Expenditure", value:48.8, min:28, max:70, base:48.8, tip:"Other operating and development expenditure." },
+  { id:"transfers", name:"Special Transfers / Top-ups", value:17.5, min:0, max:35, base:17.5, tip:"Supports households and firms, but raises fiscal cost." }
+];
 
-    const fmt = n => "S$" + n.toFixed(1) + "b";
-    const sum = arr => arr.reduce((a,b)=>a + Number(b.value), 0);
+let revenue = structuredClone(baseRevenue);
+let expense = structuredClone(baseExpense);
 
-    function sliderHTML(item, type){
-      return `
-        <div class="sliderRow">
-          <div class="rowTop">
-            <div>
-              <div class="name">${item.name}</div>
-              <div class="hint" style="margin:2px 0 0">${item.tip}</div>
-            </div>
-            <div class="val" id="${item.id}Val">${fmt(item.value)}</div>
-          </div>
-          <input type="range" min="${item.min}" max="${item.max}" step="0.1" value="${item.value}" 
-            oninput="updateValue('${type}','${item.id}',this.value)">
-          <div class="rangeMeta"><span>${fmt(item.min)}</span><span>${fmt(item.max)}</span></div>
-        </div>`;
-    }
+const fmt = n => "S$" + n.toFixed(1) + "b";
+const sum = arr => arr.reduce((a,b)=>a + Number(b.value), 0);
+const diff = (arr,id) => arr.find(x=>x.id===id).value - arr.find(x=>x.id===id).base;
+const clamp = (x,a,b) => Math.max(a, Math.min(b,x));
 
-    function renderSliders(){
-      document.getElementById("revenueSliders").innerHTML = revenue.map(x=>sliderHTML(x,"revenue")).join("");
-      document.getElementById("expenseSliders").innerHTML = expense.map(x=>sliderHTML(x,"expense")).join("");
-      update();
-    }
+function sliderHTML(item, type){
+  return `<div class="sliderRow">
+    <div class="rowTop">
+      <div><div class="name">${item.name}</div><div class="hint" style="margin:2px 0 0">${item.tip}</div></div>
+      <div class="val" id="${item.id}Val">${fmt(item.value)}</div>
+    </div>
+    <input type="range" min="${item.min}" max="${item.max}" step="0.1" value="${item.value}" oninput="updateValue('${type}','${item.id}',this.value)">
+    <div class="rangeMeta"><span>${fmt(item.min)}</span><span>${fmt(item.max)}</span></div>
+  </div>`;
+}
 
-    function updateValue(type,id,val){
-      const arr = type === "revenue" ? revenue : expense;
-      const item = arr.find(x=>x.id===id);
-      item.value = Number(val);
-      document.getElementById(id+"Val").textContent = fmt(item.value);
-      update();
-    }
+function renderSliders(){
+  document.getElementById("revenueSliders").innerHTML = revenue.map(x=>sliderHTML(x,"revenue")).join("");
+  document.getElementById("expenseSliders").innerHTML = expense.map(x=>sliderHTML(x,"expense")).join("");
+  update();
+}
 
-    function update(){
-      const totalResources = sum(revenue);
-      const totalSpending = sum(expense);
-      const balance = totalResources - totalSpending;
-      const opRev = totalResources - revenue.find(x=>x.id==="nirc").value;
-      const nirc = revenue.find(x=>x.id==="nirc").value;
-      const transfers = expense.find(x=>x.id==="transfers").value;
-      const minExp = totalSpending - transfers;
+function updateValue(type,id,val){
+  const arr = type === "revenue" ? revenue : expense;
+  const item = arr.find(x=>x.id===id);
+  item.value = Number(val);
+  document.getElementById(id+"Val").textContent = fmt(item.value);
+  update();
+}
 
-      document.getElementById("resources").textContent = fmt(totalResources);
-      document.getElementById("spending").textContent = fmt(totalSpending);
-      document.getElementById("opRevMini").textContent = fmt(opRev);
-      document.getElementById("nircMini").textContent = fmt(nirc);
-      document.getElementById("minExpMini").textContent = fmt(minExp);
-      document.getElementById("transfersMini").textContent = fmt(transfers);
+function calculateImpacts(){
+  const totalResources = sum(revenue);
+  const totalSpending = sum(expense);
+  const balance = totalResources - totalSpending;
 
-      document.getElementById("balance").textContent = fmt(Math.abs(balance)) + (balance >= 0 ? " surplus" : " deficit");
-      const score = Math.max(0, Math.min(100, 50 + balance * 2.2));
-      document.getElementById("bar").style.width = score + "%";
+  const dCIT = diff(revenue,"cit"), dGST = diff(revenue,"gst"), dPIT = diff(revenue,"pit"), dVeh = diff(revenue,"vehicle"), dNIRC = diff(revenue,"nirc");
+  const dHealth = diff(expense,"health"), dEdu = diff(expense,"education"), dTransport = diff(expense,"transport"), dNDev = diff(expense,"nationalDev"), dTransfers = diff(expense,"transfers");
 
-      const pill = document.getElementById("statusPill");
-      const feedback = document.getElementById("feedbackText");
-      const econ = document.getElementById("econText");
-      pill.className = "pill";
+  const fiscalImpulse = (totalSpending - sum(baseExpense)) - 0.55 * ((totalResources - sum(baseRevenue)) - dNIRC);
 
-      if(balance >= 4 && balance <= 14){
-        pill.classList.add("good");
-        pill.textContent = "Stable Budget";
-        feedback.textContent = "Good balance. The government has room to support households and invest in future capacity while maintaining fiscal prudence.";
-      } else if(balance > 14){
-        pill.classList.add("warn");
-        pill.textContent = "Large Surplus";
-        feedback.textContent = "Very cautious budget. This protects reserves, but may under-support households or miss opportunities to invest in long-run productive capacity.";
-      } else if(balance >= 0){
-        pill.classList.add("warn");
-        pill.textContent = "Small Surplus";
-        feedback.textContent = "Still positive, but the buffer is thin. A revenue shock or higher spending need could push the budget into deficit.";
-      } else if(balance >= -10){
-        pill.classList.add("warn");
-        pill.textContent = "Mild Deficit";
-        feedback.textContent = "A temporary deficit can be justified during downturns if it supports AD and stabilises income, but it should be targeted and time-limited.";
-      } else {
-        pill.classList.add("bad");
-        pill.textContent = "High Deficit";
-        feedback.textContent = "Risky position. Persistent deficits may reduce fiscal sustainability and force future tax increases or spending cuts.";
-      }
+  let growth = 2.3 + 0.035*fiscalImpulse + 0.030*dEdu + 0.026*dTransport + 0.018*dNDev - 0.030*dCIT - 0.018*dGST - 0.012*dPIT - (balance < -12 ? 0.35 : 0);
+  let inflation = 2.0 + 0.018*Math.max(0,fiscalImpulse) + 0.030*dGST + 0.018*dVeh - 0.010*Math.max(0,-fiscalImpulse);
 
-      const health = expense.find(x=>x.id==="health").value;
-      const education = expense.find(x=>x.id==="education").value;
-      const transfersVal = transfers;
-      const gst = revenue.find(x=>x.id==="gst").value;
+  let inequality = clamp(50 - 1.25*dTransfers - 0.55*dHealth - 0.45*dEdu - 0.50*dPIT + 1.20*dGST + 0.35*dVeh, 0, 100);
+  let business = clamp(70 - 1.2*dCIT - 0.45*dGST - 0.25*dPIT + 0.8*dTransport + 0.55*dEdu + 0.3*dNDev - (balance < -10 ? 8 : 0), 0, 100);
+  let healthcare = clamp(62 + 2.4*dHealth + 0.25*dTransfers, 0, 100);
+  let humanCapital = clamp(64 + 2.7*dEdu + 0.45*dTransport, 0, 100);
+  let reserves = clamp(76 + 1.8*balance - 2.8*Math.max(0,dNIRC), 0, 100);
+  let publicSupport = clamp(62 + 0.9*dTransfers + 0.55*dHealth + 0.35*dEdu - 0.9*dGST - 0.45*dPIT - 0.25*dVeh - Math.max(0,-balance)*1.1, 0, 100);
 
-      let notes = [];
-      if(education > 20) notes.push("Higher education spending can raise human capital and shift LRAS right in the long run.");
-      if(health > 28) notes.push("Higher healthcare spending improves welfare but ageing pressures make this a long-term fiscal challenge.");
-      if(transfersVal > 25) notes.push("Higher transfers support equity and consumption but may add to fiscal burden.");
-      if(gst > 26) notes.push("Higher GST raises broad-based revenue but may be regressive without offsets.");
-      if(notes.length === 0) notes.push("Use this to discuss trade-offs: efficiency, equity, fiscal sustainability, and short-run AD support.");
-      econ.textContent = "Economics link: " + notes.join(" ");
-    }
+  growth = clamp(growth, -2, 6);
+  inflation = clamp(inflation, -1, 7);
 
-    function resetBudget(){
-      revenue = structuredClone(baseRevenue);
-      expense = structuredClone(baseExpense);
-      renderSliders();
-    }
-    function scenarioStimulus(){
-      resetBudget();
-      expense.find(x=>x.id==="transfers").value = 28;
-      expense.find(x=>x.id==="transport").value = 24;
-      expense.find(x=>x.id==="education").value = 20;
-      renderSliders();
-    }
-    function scenarioAusterity(){
-      resetBudget();
-      expense.find(x=>x.id==="transfers").value = 8;
-      expense.find(x=>x.id==="otherExp").value = 42;
-      revenue.find(x=>x.id==="gst").value = 23;
-      renderSliders();
-    }
-    function scenarioSocial(){
-      resetBudget();
-      expense.find(x=>x.id==="health").value = 30;
-      expense.find(x=>x.id==="transfers").value = 29;
-      revenue.find(x=>x.id==="pit").value = 22;
-      revenue.find(x=>x.id==="cit").value = 40;
-      renderSliders();
-    }
+  const fiscalScore = clamp(100 - Math.abs(balance-8.5)*3.2 - Math.max(0,-balance)*2, 0, 100);
+  const macroScore = clamp(100 - Math.abs(growth-2.6)*13 - Math.max(0,inflation-3)*14, 0, 100);
+  const equityScore = clamp(100 - inequality, 0, 100);
+  const futureScore = (business + healthcare + humanCapital + reserves) / 4;
+  const score = Math.round(0.32*fiscalScore + 0.25*macroScore + 0.18*equityScore + 0.25*futureScore);
 
-    renderSliders();
-  </script>
+  return {totalResources,totalSpending,balance,growth,inflation,inequality,business,healthcare,humanCapital,reserves,publicSupport,score,fiscalImpulse};
+}
+
+function impactCard(label, value, mode="highGood", suffix=""){
+  let pct = mode==="lowGood" ? 100-value : value;
+  pct = clamp(pct,0,100);
+  let shown = suffix ? value.toFixed(1)+suffix : Math.round(value)+"/100";
+  return `<div class="impactCard">
+    <div class="impactTop"><b>${label}</b><span>${shown}</span></div>
+    <div class="meter"><div class="fill" style="width:${pct}%"></div></div>
+  </div>`;
+}
+
+function update(){
+  const x = calculateImpacts();
+  document.getElementById("balance").textContent = fmt(Math.abs(x.balance)) + (x.balance >= 0 ? " surplus" : " deficit");
+  document.getElementById("growth").textContent = x.growth.toFixed(1) + "%";
+  document.getElementById("inflation").textContent = x.inflation.toFixed(1) + "%";
+  document.getElementById("score").textContent = x.score + "/100";
+  document.getElementById("fiscalComment").textContent = x.balance >= 0 ? "Resources exceed spending" : "Spending exceeds resources";
+  document.getElementById("bar").style.width = clamp(50 + x.balance*2.2, 0, 100) + "%";
+
+  document.getElementById("impactGrid").innerHTML =
+    impactCard("Growth momentum", clamp((x.growth+2)/8*100,0,100)) +
+    impactCard("Inflation pressure", clamp(x.inflation/7*100,0,100), "lowGood", "%") +
+    impactCard("Inequality risk", x.inequality, "lowGood") +
+    impactCard("Business confidence", x.business) +
+    impactCard("Healthcare capacity", x.healthcare) +
+    impactCard("Human capital", x.humanCapital) +
+    impactCard("Reserves discipline", x.reserves) +
+    impactCard("Public support", x.publicSupport);
+
+  const pill = document.getElementById("statusPill");
+  pill.className = "pill";
+  let tags = [];
+  if(x.score >= 80){ pill.classList.add("good"); pill.textContent = "Excellent Budget Mix"; }
+  else if(x.score >= 65){ pill.classList.add("good"); pill.textContent = "Workable Budget"; }
+  else if(x.score >= 45){ pill.classList.add("warn"); pill.textContent = "High Trade-Off Budget"; }
+  else { pill.classList.add("bad"); pill.textContent = "Unsustainable Budget"; }
+
+  if(x.balance < 0) tags.push("Deficit risk");
+  if(x.balance > 18) tags.push("Too contractionary");
+  if(x.inflation > 3.5) tags.push("Inflation pressure");
+  if(x.inequality > 60) tags.push("Inequality risk");
+  if(x.business < 55) tags.push("Investment risk");
+  if(x.reserves < 55) tags.push("Reserves pressure");
+  if(x.humanCapital > 75) tags.push("Future-ready");
+  if(x.publicSupport > 75) tags.push("Popular budget");
+  document.getElementById("tags").innerHTML = tags.map(t=>`<span class="tag">${t}</span>`).join("");
+
+  let feedback = "";
+  if(x.balance < -10) feedback = "The Budget strongly supports demand now, but the deficit is large. This may be acceptable only in a deep downturn, not as a permanent stance.";
+  else if(x.balance < 0) feedback = "This is mildly expansionary. It can raise AD and employment, but needs a credible plan to return to balance.";
+  else if(x.balance > 18) feedback = "This is fiscally very cautious. It protects reserves, but the economy may lose short-run support and long-run investment opportunities.";
+  else feedback = "This is a balanced fiscal stance. It preserves fiscal space while still allowing targeted support and future-oriented spending.";
+  document.getElementById("feedbackText").textContent = feedback;
+
+  let econ = [];
+  if(x.fiscalImpulse > 8) econ.push("Expansionary fiscal policy raises AD, so real national income may rise through the multiplier, but demand-pull inflation may increase.");
+  if(x.fiscalImpulse < -8) econ.push("Contractionary fiscal policy reduces AD pressure, but may slow growth and reduce household or firm support.");
+  if(diff(expense,"education") > 3 || diff(expense,"transport") > 4) econ.push("Education and infrastructure spending can improve productive capacity, shifting LRAS right over time.");
+  if(diff(expense,"transfers") > 6) econ.push("Transfers improve equity and sustain consumption, but may create fiscal burden if not targeted.");
+  if(diff(revenue,"gst") > 4) econ.push("Higher GST improves revenue adequacy but can worsen cost of living unless offset by transfers.");
+  if(diff(revenue,"cit") > 5) econ.push("Higher corporate tax raises revenue but may weaken investment incentives and business confidence.");
+  if(econ.length === 0) econ.push("Main teaching point: every Budget involves trade-offs between growth, equity, price stability and fiscal sustainability.");
+  document.getElementById("econText").textContent = econ.join(" ");
+  document.getElementById("lessonText").textContent = "Essay link: Use this to evaluate fiscal policy with FEAST — effectiveness, equity/appropriateness, side effects, time period and sustainability.";
+}
+
+function resetBudget(){ revenue = structuredClone(baseRevenue); expense = structuredClone(baseExpense); renderSliders(); }
+function scenarioStimulus(){ resetBudget(); expense.find(x=>x.id==="transfers").value=30; expense.find(x=>x.id==="transport").value=25; expense.find(x=>x.id==="education").value=21; renderSliders(); }
+function scenarioAusterity(){ resetBudget(); expense.find(x=>x.id==="transfers").value=8; expense.find(x=>x.id==="otherExp").value=42; revenue.find(x=>x.id==="gst").value=24; renderSliders(); }
+function scenarioSocial(){ resetBudget(); expense.find(x=>x.id==="health").value=31; expense.find(x=>x.id==="transfers").value=30; revenue.find(x=>x.id==="pit").value=23; revenue.find(x=>x.id==="cit").value=40; renderSliders(); }
+function scenarioFuture(){ resetBudget(); expense.find(x=>x.id==="education").value=24; expense.find(x=>x.id==="transport").value=29; expense.find(x=>x.id==="health").value=27; revenue.find(x=>x.id==="cit").value=39; revenue.find(x=>x.id==="gst").value=22; renderSliders(); }
+
+renderSliders();
+</script>
 </body>
 </html>
